@@ -1,0 +1,462 @@
+{% extends 'panel.html' %}
+
+{% block title %}Dashboard | Inmuebles{% endblock %}
+
+{% block styles %}
+<style>
+    /* ====== CONTENEDOR GENERAL ====== */
+    .container {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    /* ====== ENCABEZADO CON BOTÓN ====== */
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    /* ====== TÍTULO PRINCIPAL ====== */
+    h1 {
+        font-size: 2.2em;
+        color: #333;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    /* ====== BOTÓN CREAR ====== */
+    .btn-crear {
+        background: linear-gradient(135deg, #667ae6, #50a5cf);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 122, 230, 0.3);
+        border: none;
+        font-size: 1em;
+    }
+
+    .btn-crear:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(102, 122, 230, 0.4);
+        color: white;
+    }
+
+    /* ====== FILTROS ====== */
+    .filters {
+        background: #fff;
+        padding: 20px 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+    }
+
+    .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .filter-btn {
+        background: #f5f5f5;
+        border: 2px solid transparent;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #555;
+        font-size: 0.95em;
+    }
+
+    .filter-btn.active {
+        background: #667ae6;
+        color: white;
+        border-color: #667ae6;
+        box-shadow: 0 4px 12px rgba(102, 122, 230, 0.3);
+    }
+
+    .filter-btn:hover {
+        background: #5568d9;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* ====== GRID DE TARJETAS ====== */
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    /* ====== TARJETA ====== */
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #f0f0f0;
+        display: flex;
+        flex-direction: column;
+        min-height: 360px;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667ae6, #50a5cf);
+    }
+
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ====== IMAGEN ====== */
+    .card-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* ====== HEADER DE TARJETA ====== */
+    .card-header {
+        padding: 16px 20px;
+        background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-title-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 10px;
+    }
+
+    .card-title {
+        font-size: 1.25em;
+        color: #667ae6;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .card-tipo {
+        background: #667ae6;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(102, 122, 230, 0.3);
+    }
+
+    /* ====== CONTENIDO ====== */
+    .card-body {
+        padding: 16px 20px;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 0;
+        color: #666;
+        font-size: 0.95em;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .card-info-icon {
+        font-size: 1.2em;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    .card-descripcion {
+        font-size: 0.9em;
+        padding: 12px 15px;
+        background: #f4f6fc;
+        border-left: 3px solid #667ae6;
+        border-radius: 8px;
+        color: #555;
+        line-height: 1.5;
+    }
+
+    .card-precio {
+        font-size: 1.6em;
+        color: #667ae6;
+        font-weight: 700;
+        margin-top: 10px;
+        padding: 10px 0;
+        text-align: center;
+        background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+        border-radius: 8px;
+    }
+
+    /* ====== PIE DE TARJETA ====== */
+    .card-footer {
+        padding: 12px 20px;
+        background: #fafafa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #f0f0f0;
+        gap: 12px;
+    }
+
+    .badge-disponible {
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .badge-disponible::before {
+        content: '✓';
+        font-weight: bold;
+    }
+
+    .badge-no-disponible {
+        background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        color: #721c24;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .badge-no-disponible::before {
+        content: '✗';
+        font-weight: bold;
+    }
+
+    .btn-ver {
+        background: #fff;
+        border: 2px solid #667ae6;
+        color: #667ae6;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-ver:hover {
+        background: #667ae6;
+        color: #fff;
+    }
+
+    /* ====== SECCIÓN VACÍA ====== */
+    .empty-message {
+        background: #fff;
+        text-align: center;
+        padding: 60px 40px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        color: #555;
+    }
+
+    .empty-message-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-message p {
+        font-size: 1.2em;
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667ae6, #50a5cf);
+        color: white;
+        padding: 14px 40px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 122, 230, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(102, 122, 230, 0.4);
+        color: white;
+    }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 768px) {
+        .header-section {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 1.8em;
+        }
+
+        .btn-crear {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .cards-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-buttons {
+            justify-content: center;
+        }
+
+        .card-title {
+            font-size: 1.1em;
+        }
+
+        .card-precio {
+            font-size: 1.4em;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Encabezado con título y botón -->
+    <div class="header-section">
+        <h1> Inmuebles</h1>
+        <a href="{% url 'registrar_inmueble' %}" class="btn-crear">
+            Crear Inmueble
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+        <div class="filter-buttons">
+            <a href="{% url 'listar_inmuebles' %}" class="filter-btn {% if not tipo_seleccionado and not ciudad_seleccionada %}active{% endif %}">
+                Todos ({{ Inmueble.objects.count }})
+            </a>
+            <a href="?tipo=APARTAMENTO" class="filter-btn {% if tipo_seleccionado == 'APARTAMENTO' %}active{% endif %}">
+                🏢 Apartamentos ({{ conteo_tipos.APARTAMENTO }})
+            </a>
+            <a href="?tipo=CASA" class="filter-btn {% if tipo_seleccionado == 'CASA' %}active{% endif %}">
+                🏠 Casas ({{ conteo_tipos.CASA }})
+            </a>
+            <a href="?tipo=LOCAL" class="filter-btn {% if tipo_seleccionado == 'LOCAL' %}active{% endif %}">
+                🏪 Locales ({{ conteo_tipos.LOCAL }})
+            </a>
+            <a href="?tipo=OFICINA" class="filter-btn {% if tipo_seleccionado == 'OFICINA' %}active{% endif %}">
+                🏢 Oficinas ({{ conteo_tipos.OFICINA }})
+            </a>
+        </div>
+
+        {% if ciudades %}
+        <hr style="margin: 18px 0; border: none; height: 1px; background: #eee;">
+        <div class="filter-buttons">
+            <span style="font-weight: bold; color: #555; align-self: center;">Filtrar por ciudad:</span>
+            <a href="{% url 'listar_inmuebles' %}" class="filter-btn {% if not ciudad_seleccionada %}active{% endif %}">Todas</a>
+            {% for ciudad in ciudades %}
+            <a href="?ciudad={{ ciudad }}{% if tipo_seleccionado %}&tipo={{ tipo_seleccionado }}{% endif %}" class="filter-btn {% if ciudad_seleccionada == ciudad %}active{% endif %}">
+                🌆 {{ ciudad }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Lista de inmuebles -->
+    {% if inmuebles %}
+    <div class="cards-grid">
+        {% for inmueble in inmuebles %}
+        <div class="card">
+            {% if inmueble.imagen %}
+            <img src="{{ inmueble.imagen.url }}" alt="{{ inmueble.nombre }}" class="card-image">
+            {% endif %}
+
+            <div class="card-header">
+                <div class="card-title-wrapper">
+                    <h3 class="card-title">{{ inmueble.nombre }}</h3>
+                    <span class="card-tipo">{{ inmueble.get_tipo_display }}</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="card-info">
+                    <span class="card-info-icon">📍</span>
+                    <span>{{ inmueble.direccion }}</span>
+                </div>
+                <div class="card-info">
+                    <span class="card-info-icon">🌆</span>
+                    <span>{{ inmueble.ciudad }}</span>
+                </div>
+
+                {% if inmueble.descripcion %}
+                <div class="card-descripcion">
+                    {{ inmueble.descripcion }}
+                </div>
+                {% endif %}
+
+                <div class="card-precio">
+                    ${{ inmueble.valor_arriendo|floatformat:0 }}
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div>
+                    {% if inmueble.disponible %}
+                    <span class="badge-disponible">Disponible</span>
+                    {% else %}
+                    <span class="badge-no-disponible">No disponible</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <a href="{% url 'detalle_inmueble' inmueble.id %}" class="btn-ver">Ver detalle</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-message">
+        <div class="empty-message-icon">📭</div>
+        <p>No hay inmuebles registrados{% if tipo_seleccionado %} de tipo {{ tipo_seleccionado }}{% endif %}{% if ciudad_seleccionada %} en {{ ciudad_seleccionada }}{% endif %}.</p>
+        <a href="{% url 'registrar_inmueble' %}" class="btn-primary">Agregar Inmueble</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

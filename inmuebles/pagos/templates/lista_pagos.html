@@ -1,0 +1,236 @@
+{% extends 'panel_inquilino.html' %}
+{% block title %}Pagos{% endblock %}
+{% block styles %}
+
+<style>
+    /* ======== ESTILOS PRINCIPALES ======== */
+    body {
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .contenedor-principal {
+        background-color: #f8fafc;
+        min-height: 100vh;
+        padding: 30px 50px;
+    }
+
+    .contenedor-pagos {
+        background: #fff;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .encabezado {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .encabezado h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1e3a8a;
+    }
+
+    .btn-registrar {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-registrar:hover {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+    }
+
+    /* ======== FORMULARIO ======== */
+    #formularioPago {
+        display: none;
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        margin-bottom: 25px;
+    }
+
+    #formularioPago h3 {
+        color: #1e3a8a;
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+
+    #formularioPago label {
+        font-weight: 600;
+        color: #334155;
+        margin-top: 10px;
+        display: block;
+    }
+
+    #formularioPago input,
+    #formularioPago select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        margin-top: 5px;
+    }
+
+    .botones-form {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-cancelar {
+        background: #e2e8f0;
+        border: none;
+        color: #1e293b;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .btn-guardar {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    /* ======== TABLA ======== */
+    .tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .tabla thead {
+        background: #1e3a8a;
+        color: white;
+    }
+
+    .tabla th,
+    .tabla td {
+        text-align: left;
+        padding: 12px 15px;
+    }
+
+    .tabla tbody tr:nth-child(even) {
+        background-color: #f1f5f9;
+    }
+
+    .tabla td {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .mensaje {
+        text-align: center;
+        padding: 25px;
+        color: #475569;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contenedor-principal">
+    <div class="contenedor-pagos">
+        <div class="encabezado">
+            <h2>Listado de Pagos</h2>
+            <button id="btnMostrarFormulario" class="btn-registrar">Registrar Pago</button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <div id="formularioPago">
+            <h3>Registrar nuevo pago</h3>
+            <form method="POST" action="{% url 'lista_pagos' %}">
+                {% csrf_token %}
+                <label for="cuenta_cobro">Cuenta de cobro:</label>
+                <select name="cuenta_cobro" id="cuenta_cobro" required>
+                    <option value="" disabled selected>-- selecciona --</option>
+                    {% for cuenta in cuentas %}
+                    <option value="{{ cuenta.id }}">{{ cuenta.contrato }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="monto">Monto:</label>
+                <input type="number" name="monto" id="monto" step="0.01" required>
+
+                <label for="fecha_pago">Fecha de pago:</label>
+                <input type="date" name="fecha_pago" id="fecha_pago" required>
+
+                <div class="botones-form">
+                    <button type="button" id="btnCancelar" class="btn-cancelar">Cancelar</button>
+                    <button type="submit" class="btn-guardar">Guardar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TABLA -->
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Contrato</th>
+                    <th>Monto</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pago in pagos %}
+                <tr>
+                    <td>{{ pago.id }}</td>
+                    <td>{{ pago.cuenta_cobro }}</td>
+                    <td>${{ pago.valor_pagado|floatformat:2 }}</td>
+                    <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if pago.estado == 'PAGADO' %}
+                        <span style="color:green; font-weight:600;">Pagado</span>
+                        {% else %}
+                        <span style="color:#b45309; font-weight:600;">Pendiente</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="mensaje">No hay pagos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<!-- ======== JAVASCRIPT ======== -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const btnMostrar = document.getElementById("btnMostrarFormulario");
+        const btnCancelar = document.getElementById("btnCancelar");
+        const formulario = document.getElementById("formularioPago");
+
+        btnMostrar.addEventListener("click", () => {
+            formulario.style.display = "block";
+            btnMostrar.style.display = "none";
+        });
+
+        btnCancelar.addEventListener("click", () => {
+            formulario.style.display = "none";
+            btnMostrar.style.display = "inline-block";
+        });
+    });
+</script>
+
+{% endblock %}

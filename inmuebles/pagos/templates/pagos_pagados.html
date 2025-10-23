@@ -1,0 +1,184 @@
+{% extends 'inicio.html' %}
+
+{% block content %}
+<style>
+    .pagados-container {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        min-height: 100vh;
+        padding: 40px 0;
+    }
+    .pagados-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .pagados-header {
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        color: white;
+        padding: 35px;
+        position: relative;
+        overflow: hidden;
+    }
+    .pagados-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: pulse 3s infinite;
+    }
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+    .pagados-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+    .btn-volver {
+        background: linear-gradient(135deg, #475569 0%, #334155 100%);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        margin: 25px;
+        display: inline-block;
+    }
+    .btn-volver:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 6px 20px rgba(71, 85, 105, 0.4);
+        color: white;
+    }
+    .table-pagados {
+        margin: 0;
+    }
+    .table-pagados thead {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+    }
+    .table-pagados thead th {
+        padding: 18px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.85rem;
+        border: none;
+    }
+    .table-pagados tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 2px solid #e0f2fe;
+    }
+    .table-pagados tbody tr:hover {
+        background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+        transform: translateX(5px);
+        box-shadow: -5px 0 15px rgba(59, 130, 246, 0.1);
+    }
+    .table-pagados tbody td {
+        padding: 18px;
+        vertical-align: middle;
+        color: #1e293b;
+    }
+    .table-pagados tbody td:first-child {
+        font-weight: 700;
+        color: #1e40af;
+    }
+    .valor-pagado {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
+    .metodo-badge {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    .empty-pagados {
+        text-align: center;
+        padding: 80px 20px;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    }
+    .empty-pagados i {
+        font-size: 5rem;
+        color: #93c5fd;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+    .empty-pagados p {
+        color: #1e40af;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="pagados-container">
+    <div class="container">
+        <div class="pagados-card">
+            <div class="pagados-header">
+                <h2><i class="fas fa-check-circle"></i> ✅ Pagos Realizados</h2>
+            </div>
+
+            <a href="{% url 'lista_pagos' %}" class="btn-volver">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+
+            <div class="table-responsive">
+                <table class="table table-pagados">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> ID</th>
+                            <th><i class="fas fa-file-invoice"></i> Cuenta</th>
+                            <th><i class="fas fa-calendar-alt"></i> Fecha</th>
+                            <th><i class="fas fa-dollar-sign"></i> Valor</th>
+                            <th><i class="fas fa-credit-card"></i> Método</th>
+                            <th><i class="fas fa-comment-alt"></i> Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago in pagos %}
+                        <tr>
+                            <td><i class="fas fa-circle" style="font-size: 8px; color: #3b82f6;"></i> {{ pago.id }}</td>
+                            <td>{{ pago.cuenta_cobro }}</td>
+                            <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+                            <td><span class="valor-pagado">${{ pago.valor_pagado|floatformat:2 }}</span></td>
+                            <td><span class="metodo-badge">{{ pago.get_metodo_pago_display }}</span></td>
+                            <td>{{ pago.observaciones|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-pagados">
+                                <i class="fas fa-receipt"></i>
+                                <p>No hay pagos realizados</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends 'panel.html' %}
+{% load static %}
+
+<title>Lista de Mantenimientos</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #f5f5f5;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 90%;
+        max-width: 1200px;
+        margin: 40px auto;
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 30px;
+    }
+    .filtros {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    .filtros label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        display: block;
+    }
+    .filtros select,
+    .filtros button {
+        padding: 8px 12px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+    .filtros button {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    .filtros button:hover {
+        background-color: #2980b9;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    table th, table td {
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+    table th {
+        background-color: #3498db;
+        color: white;
+    }
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    .badge {
+        padding: 5px 10px;
+        border-radius: 12px;
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    .pendiente {
+        background-color: #f1c40f;
+        color: #2c3e50;
+    }
+    .en_proceso {
+        background-color: #3498db;
+    }
+    .finalizado {
+        background-color: #2ecc71;
+    }
+    .acciones a {
+        display: inline-block;
+        margin-right: 5px;
+        padding: 5px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+        color: white;
+        font-size: 12px;
+    }
+    .acciones a.ver {
+        background-color: #34495e;
+    }
+    .acciones a.finalizar {
+        background-color: #27ae60;
+    }
+    .acciones a:hover {
+        opacity: 0.8;
+    }
+    .sugerencia {
+        display: block;
+        font-size: 12px;
+        color: #7f8c8d;
+        margin-top: 5px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>📋 Lista de Mantenimientos</h2>
+
+    <!-- FILTROS -->
+    <form class="filtros" method="get">
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_proceso">En Proceso</option>
+                <option value="finalizado">Finalizado</option>
+            </select>
+        </div>
+        <div>
+            <label for="tipo">Tipo de Mantenimiento</label>
+            <select id="tipo" name="tipo">
+                <option value="">Todos</option>
+                <option value="electricidad">Electricidad</option>
+                <option value="plomeria">Plomería</option>
+                <option value="pintura">Pintura</option>
+                <option value="otro">Otro</option>
+            </select>
+        </div>
+        <div>
+            <button type="submit">Filtrar</button>
+        </div>
+    </form>
+
+    <!-- TABLA DE MANTENIMIENTOS -->
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Inmueble</th>
+                <th>Inquilino</th>
+                <th>Tipo</th>
+                <th>Descripción / Sugerencias</th>
+                <th>Estado</th>
+                <th>Fecha Solicitud</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if mantenimientos %}
+                {% for m in mantenimientos %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ m.contrato.inmueble_direccion }} - {{ m.contrato.inmueble_ciudad }}</td>
+                    <td>{{ m.contrato.inquilino_nombre }}</td>
+                    <td>{{ m.tipo }}</td>
+                    <td>
+                        {{ m.descripcion }}
+                        <span class="sugerencia">💡 {{ m.sugerencia_inquilino }}</span>
+                    </td>
+                    <td>
+                        <span class="badge {{ m.estado }}">{{ m.estado|capfirst }}</span>
+                    </td>
+                    <td>{{ m.fecha_solicitud|date:"d/m/Y" }}</td>
+                    <td class="acciones">
+                        <a href="{% url 'detalle_mantenimiento' m.id %}" class="ver">Ver</a>
+                        {% if m.estado != "finalizado" %}
+                            <a href="{% url 'cambiar_estado_mantenimiento' m.id %}" class="finalizar">Finalizar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="8" style="text-align:center;">No hay mantenimientos registrados.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

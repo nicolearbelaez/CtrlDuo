@@ -1,0 +1,217 @@
+{% extends 'inicio.html' %}
+
+{% block content %}
+<style>
+    .pendientes-container {
+        background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        min-height: 100vh;
+        padding: 40px 0;
+    }
+    .pendientes-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        animation: slideUp 0.6s ease;
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .pendientes-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        padding: 35px;
+        text-align: center;
+        position: relative;
+    }
+    .pendientes-header::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+        background-size: 200% 100%;
+        animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    .pendientes-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .alert-warning-custom {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-left: 5px solid #f59e0b;
+        padding: 20px;
+        margin: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+    }
+    .alert-warning-custom i {
+        color: #d97706;
+        font-size: 2rem;
+        margin-right: 15px;
+    }
+    .alert-warning-custom strong {
+        color: #92400e;
+        font-size: 1.2rem;
+    }
+    .btn-volver-pendientes {
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        margin: 25px;
+        display: inline-block;
+    }
+    .btn-volver-pendientes:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        color: white;
+    }
+    .table-pendientes {
+        margin: 0;
+    }
+    .table-pendientes thead {
+        background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+        color: white;
+    }
+    .table-pendientes thead th {
+        padding: 18px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.85rem;
+        border: none;
+    }
+    .table-pendientes tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 2px solid #fef3c7;
+        position: relative;
+    }
+    .table-pendientes tbody tr:hover {
+        background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+        transform: translateX(5px);
+        box-shadow: -5px 0 15px rgba(245, 158, 11, 0.15);
+    }
+    .table-pendientes tbody tr::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #f59e0b;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .table-pendientes tbody tr:hover::before {
+        opacity: 1;
+    }
+    .table-pendientes tbody td {
+        padding: 18px;
+        vertical-align: middle;
+        color: #1e293b;
+    }
+    .badge-urgente {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        box-shadow: 0 3px 10px rgba(220, 38, 38, 0.3);
+        animation: pulse-red 2s infinite;
+    }
+    @keyframes pulse-red {
+        0%, 100% { box-shadow: 0 3px 10px rgba(220, 38, 38, 0.3); }
+        50% { box-shadow: 0 3px 20px rgba(220, 38, 38, 0.6); }
+    }
+    .monto-pendiente {
+        color: #dc2626;
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
+    .empty-pendientes {
+        text-align: center;
+        padding: 80px 20px;
+        background: linear-gradient(135deg, #f0f9ff 0%, #dbeafe 100%);
+    }
+    .empty-pendientes i {
+        font-size: 5rem;
+        color: #3b82f6;
+        margin-bottom: 20px;
+    }
+    .empty-pendientes p {
+        color: #1e40af;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="pendientes-container">
+    <div class="container">
+        <div class="pendientes-card">
+            <div class="pendientes-header">
+                <h2><i class="fas fa-clock"></i> ⏰ Pagos Pendientes</h2>
+            </div>
+
+            <div class="alert-warning-custom">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Atención:</strong> Tienes pagos pendientes por realizar. Por favor, gestiónalos a la brevedad.
+            </div>
+
+            <a href="{% url 'lista_pagos' %}" class="btn-volver-pendientes">
+                <i class="fas fa-arrow-left"></i> Volver al Listado
+            </a>
+
+            <div class="table-responsive">
+                <table class="table table-pendientes">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> ID</th>
+                            <th><i class="fas fa-file-contract"></i> Contrato</th>
+                            <th><i class="fas fa-dollar-sign"></i> Monto</th>
+                            <th><i class="fas fa-calendar-times"></i> Fecha Límite</th>
+                            <th><i class="fas fa-flag"></i> Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago in pagos %}
+                        <tr>
+                            <td><strong>#{{ pago.id }}</strong></td>
+                            <td>{{ pago.cuenta_cobro.contrato }}</td>
+                            <td><span class="monto-pendiente">${{ pago.monto|floatformat:2 }}</span></td>
+                            <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+                            <td>
+                                <span class="badge-urgente">
+                                    <i class="fas fa-hourglass-end"></i> PENDIENTE
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-pendientes">
+                                <i class="fas fa-check-double"></i>
+                                <p>¡Excelente! No tienes pagos pendientes</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends 'panel_inquilino.html' %}
+{% load static %}
+
+{% block title %}Solicitudes de Mantenimiento{% endblock %}
+
+{% block content %}
+<style>
+/* ====== CONTENEDOR PRINCIPAL ====== */
+.mantenimientos-wrapper {
+  padding: 40px;
+  background: #f3f4f6;
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.mantenimientos-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* ====== ENCABEZADO ====== */
+.header-mant {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+.header-mant h1 {
+  color: #1e3a8a;
+  font-size: 28px;
+  font-weight: 800;
+}
+.btn-registrar {
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  color: #fff;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.btn-registrar:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 15px rgba(37,99,235,0.3);
+}
+
+/* ====== SECCIONES ====== */
+.estado-section {
+  margin-bottom: 40px;
+}
+.estado-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #1e40af;
+  border-left: 6px solid #2563eb;
+  padding-left: 10px;
+}
+
+/* ====== CAJONES ====== */
+.mant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.mant-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 15px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.mant-card:hover {
+  transform: translateY(-5px);
+  background: #eef2ff;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* ====== INFORMACIÓN ====== */
+.mant-card p {
+  margin: 8px 0;
+  font-size: 15px;
+  color: #374151;
+}
+.mant-card strong {
+  color: #1e3a8a;
+}
+
+/* ====== ESTADO ====== */
+.estado-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+.pendiente { background: #fde047; color: #1f2937; }
+.proceso { background: #93c5fd; color: #1e3a8a; }
+.finalizado { background: #4ade80; color: white; }
+
+/* ====== BOTÓN DETALLE ====== */
+.btn-detalle {
+  display: inline-block;
+  margin-top: 10px;
+  background: #2563eb;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+.btn-detalle:hover {
+  background: #1e3a8a;
+}
+
+/* ====== ALERTA ====== */
+.alerta {
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  color: #0369a1;
+  padding: 15px;
+  text-align: center;
+  border-radius: 10px;
+  font-size: 15px;
+}
+</style>
+
+<div class="mantenimientos-wrapper">
+  <div class="mantenimientos-container">
+    <div class="header-mant">
+      <h1>Solicitudes de Mantenimiento</h1>
+      <a href="{% url 'crear_mantenimiento' %}" class="btn-registrar">Registrar Mantenimiento</a>
+    </div>
+
+    {% if mantenimientos %}
+      <!-- Pendientes -->
+      <div class="estado-section">
+        <h2 class="estado-title">🔸 Pendientes</h2>
+        <div class="mant-grid">
+          {% for mant in mantenimientos %}
+            {% if mant.estado == 'PENDIENTE' %}
+              <div class="mant-card">
+                <span class="estado-badge pendiente">{{ mant.estado }}</span>
+                <p><strong>Contrato:</strong> {{ mant.contrato.inmueble_direccion }}</p>
+                <p><strong>Descripción:</strong> {{ mant.descripcion }}</p>
+                <a href="{% url 'detalle_mantenimiento' mant.id %}" class="btn-detalle">Ver detalle</a>
+              </div>
+            {% endif %}
+          {% empty %}
+            <p class="alerta">No hay mantenimientos pendientes.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- En proceso -->
+      <div class="estado-section">
+        <h2 class="estado-title">🔹 En proceso</h2>
+        <div class="mant-grid">
+          {% for mant in mantenimientos %}
+            {% if mant.estado == 'EN_PROCESO' %}
+              <div class="mant-card">
+                <span class="estado-badge proceso">{{ mant.estado }}</span>
+                <p><strong>Contrato:</strong> {{ mant.contrato.inmueble_direccion }}</p>
+                <p><strong>Descripción:</strong> {{ mant.descripcion }}</p>
+                <a href="{% url 'detalle_mantenimiento' mant.id %}" class="btn-detalle">Ver detalle</a>
+              </div>
+            {% endif %}
+          {% empty %}
+            <p class="alerta">No hay mantenimientos en proceso.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Finalizados -->
+      <div class="estado-section">
+        <h2 class="estado-title">✅ Finalizados</h2>
+        <div class="mant-grid">
+          {% for mant in mantenimientos %}
+            {% if mant.estado == 'FINALIZADO' %}
+              <div class="mant-card">
+                <span class="estado-badge finalizado">{{ mant.estado }}</span>
+                <p><strong>Contrato:</strong> {{ mant.contrato.inmueble_direccion }}</p>
+                <p><strong>Descripción:</strong> {{ mant.descripcion }}</p>
+                <a href="{% url 'detalle_mantenimiento' mant.id %}" class="btn-detalle">Ver detalle</a>
+              </div>
+            {% endif %}
+          {% empty %}
+            <p class="alerta">No hay mantenimientos finalizados.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    {% else %}
+      <div class="alerta">No hay solicitudes de mantenimiento registradas.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard Inquilino{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% block styles %}{% endblock %}
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background-color: #50a5cf;
+            color: white;
+            padding-top: 20px;
+            position: fixed;
+            width: 250px;
+        }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background-color: #3a89b1;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* ===== ENCABEZADO DEL DASHBOARD ===== */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.4rem;
+            color: #123b8d;
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .user-info .user-name {
+            font-weight: 600;
+            color: #1d4ed8;
+        }
+
+        .user-info .user-role {
+            font-size: 0.85rem;
+            color: #555;
+            background: #eaf1ff;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-top: 3px;
+        }
+
+        /* ===== ESTILOS DE CARDS Y ESTADOS ===== */
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-pendiente {
+            background-color: #f0ad4e;
+            color: white;
+        }
+
+        .badge-en_proceso {
+            background-color: #5bc0de;
+            color: white;
+        }
+
+        .badge-finalizado {
+            background-color: #5cb85c;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="d-flex">
+        <!-- ===== SIDEBAR ===== -->
+        <div class="sidebar">
+            <h3 class="text-center mb-4">CtrlDuo</h3>
+
+            {% if request.user.profile.tipo_usuario == 'PROPIETARIO' %}
+            <a href="{% url 'listar_inmuebles' %}">Mis Inmuebles</a>
+            <a href="{% url 'listar_mantenimientos' %}">Mantenimientos</a>
+            {% elif request.user.profile.tipo_usuario == 'INQUILINO' %}
+            <a href="{% url 'lista_pagos' %}">Pagos</a>
+            <a href="{% url 'listar_mantenimientos' %}">Mantenimientos</a>
+            {% endif %}
+
+            <a href="{% url 'perfil' %}">Perfil</a>
+            <a href="{% url 'logout' %}">Cerrar Sesión</a>
+        </div>
+
+        <!-- ===== CONTENIDO PRINCIPAL ===== -->
+        <div class="content">
+
+            <!-- ===== HEADER DE USUARIO ===== -->
+            <div class="dashboard-header">
+                <h2>Panel Principal</h2>
+                <div class="user-info">
+                    <span class="user-name">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+                    <span class="user-role">
+                        {% if request.user.profile.tipo_usuario == 'PROPIETARIO' %}
+                        Propietario
+                        {% else %}
+                        Inquilino
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== CONTENIDO INQUILINO ===== -->
+            <h2 class="text-primary mb-4">Dashboard Inquilino</h2>
+
+            <div class="row">
+                <!-- Estadística: Inmuebles -->
+                <div class="col-md-4 mb-4">
+                    <div class="card p-4 text-center">
+                        <h5>Inmuebles Registrados</h5>
+                        <h2>{{ inmuebles|length }}</h2>
+                        <p>Disponibles: {{ inmuebles_disponibles }}</p>
+                        <a href="{% url 'listar_inmuebles' %}" class="btn btn-outline-light mt-2">Ver detalles</a>
+                    </div>
+                </div>
+
+                <!-- Estadística: Contratos -->
+                <div class="col-md-4 mb-4">
+                    <div class="card p-4 text-center">
+                        <h5>Contratos Activos</h5>
+                        <h2>{{ contratos|length }}</h2>
+
+                    </div>
+                </div>
+
+                <!-- Estadística: Mantenimientos -->
+                <div class="col-md-4 mb-4">
+                    <div class="card p-4 text-center">
+                        <h5>Solicitudes de Mantenimiento</h5>
+                        <h2>{{ mantenimientos|length }}</h2>
+                        <p>Pendientes: {{ mantenimientos_pendientes }}</p>
+                        <a href="{% url 'listar_mantenimientos' %}" class="btn btn-outline-light mt-2">Ver detalles</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% block content %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,42 @@
+{% extends 'panel.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Mis Pagos</h2>
+
+    <div class="table-responsive mt-4">
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID Pago</th>
+                    <th>Inmueble</th>
+                    <th>Monto</th>
+                    <th>Fecha de Pago</th>
+                    <th>Estado</th>
+                    <th>Alerta</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pago in pagos %}
+                <tr>
+                    <td>{{ pago.id }}</td>
+                    <td>{{ pago.cuenta_cobro.contrato.inmueble_direccion }}</td>
+                    <td>${{ pago.valor_pagado|floatformat:2 }}</td>
+                    <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+                    <td>{{ pago.estado }}</td>
+                    <td>
+                        {% if pago.alerta %}
+                        <span class="badge bg-warning text-dark">{{ pago.alerta }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No tienes pagos pendientes</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

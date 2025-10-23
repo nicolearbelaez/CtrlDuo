@@ -1,0 +1,431 @@
+{% extends 'panel.html' %}
+
+{% block title %}Dashboard | Inmuebles{% endblock %}
+
+{% block styles %}
+<style>
+    /* ====== CONTENEDOR GENERAL ====== */
+    .container {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    /* ====== ENCABEZADO CON BOTÓN ====== */
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    /* ====== TÍTULO PRINCIPAL ====== */
+    h1 {
+        font-size: 2.2em;
+        color: #333;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    /* ====== BOTÓN CREAR ====== */
+    .btn-crear {
+        background: linear-gradient(135deg, #667ae6, #50a5cf);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 122, 230, 0.3);
+        border: none;
+        font-size: 1em;
+    }
+
+    .btn-crear:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(102, 122, 230, 0.4);
+        color: white;
+    }
+
+    /* ====== FILTROS ====== */
+    .filters {
+        background: #fff;
+        padding: 20px 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+    }
+
+    .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .filter-btn {
+        background: #f5f5f5;
+        border: 2px solid transparent;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #555;
+        font-size: 0.95em;
+    }
+
+    .filter-btn.active {
+        background: #667ae6;
+        color: white;
+        border-color: #667ae6;
+        box-shadow: 0 4px 12px rgba(102, 122, 230, 0.3);
+    }
+
+    .filter-btn:hover {
+        background: #5568d9;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* ====== GRID DE TARJETAS ====== */
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    /* ====== TARJETA ====== */
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #f0f0f0;
+        display: flex;
+        flex-direction: column;
+        min-height: 360px;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667ae6, #50a5cf);
+    }
+
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ====== IMAGEN ====== */
+    .card-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* ====== HEADER DE TARJETA ====== */
+    .card-header {
+        padding: 16px 20px;
+        background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-title-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 10px;
+    }
+
+    .card-title {
+        font-size: 1.25em;
+        color: #667ae6;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .card-tipo {
+        background: #667ae6;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(102, 122, 230, 0.3);
+    }
+
+    /* ====== CONTENIDO ====== */
+    .card-body {
+        padding: 16px 20px;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 0;
+        color: #666;
+        font-size: 0.95em;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .card-info-icon {
+        font-size: 1.2em;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    .card-descripcion {
+        font-size: 0.9em;
+        padding: 12px 15px;
+        background: #f4f6fc;
+        border-left: 3px solid #667ae6;
+        border-radius: 8px;
+        color: #555;
+        line-height: 1.5;
+    }
+
+    .card-precio {
+        font-size: 1.6em;
+        color: #667ae6;
+        font-weight: 700;
+        margin-top: 10px;
+        padding: 10px 0;
+        text-align: center;
+        background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+        border-radius: 8px;
+    }
+
+    /* ====== PIE DE TARJETA ====== */
+    .card-footer {
+        padding: 12px 20px;
+        background: #fafafa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #f0f0f0;
+        gap: 12px;
+    }
+
+    .badge-disponible {
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .badge-disponible::before {
+        content: '✓';
+        font-weight: bold;
+    }
+
+    .badge-no-disponible {
+        background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        color: #721c24;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .badge-no-disponible::before {
+        content: '✗';
+        font-weight: bold;
+    }
+
+    .btn-ver {
+        background: #fff;
+        border: 2px solid #667ae6;
+        color: #667ae6;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-ver:hover {
+        background: #667ae6;
+        color: #fff;
+    }
+
+    /* ====== SECCIÓN VACÍA ====== */
+    .empty-message {
+        background: #fff;
+        text-align: center;
+        padding: 60px 40px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        color: #555;
+    }
+
+    .empty-message-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-message p {
+        font-size: 1.2em;
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667ae6, #50a5cf);
+        color: white;
+        padding: 14px 40px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 122, 230, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(102, 122, 230, 0.4);
+        color: white;
+    }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 768px) {
+        .header-section {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 1.8em;
+        }
+
+        .btn-crear {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .cards-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-buttons {
+            justify-content: center;
+        }
+
+        .card-title {
+            font-size: 1.1em;
+        }
+
+        .card-precio {
+            font-size: 1.4em;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:500px; margin:50px auto;">
+    <h1>Registrar Nuevo Inmueble</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label>Nombre
+            {{ form.nombre.errors }} {{ form.nombre }}
+        </label>
+
+        <label>Tipo
+            {{ form.tipo.errors }} {{ form.tipo }}
+        </label>
+
+        <label id="label-tipo-otro" style="display:none;">
+            Especificar otro tipo
+            {{ form.tipo_otro.errors }} {{ form.tipo_otro }}
+        </label>
+
+        <label>Dirección
+            {{ form.direccion.errors }} {{ form.direccion }}
+        </label>
+
+        <label>Ciudad
+            {{ form.ciudad.errors }} {{ form.ciudad }}
+        </label>
+
+        <label>Descripción
+            {{ form.descripcion.errors }} {{ form.descripcion }}
+        </label>
+
+        <label>Valor arriendo
+            {{ form.valor_arriendo.errors }} {{ form.valor_arriendo }}
+        </label>
+
+        <label style="display:flex; align-items:center; gap:8px;">
+            {{ form.disponible }} Disponible
+            {{ form.disponible.errors }}
+        </label>
+
+        <label>Imagen (opcional)
+            {{ form.imagen.errors }} {{ form.imagen }}
+        </label>
+
+        <button type="submit" class="btn-crear">Guardar Inmueble</button>
+    </form>
+
+    <div style="text-align:center; margin-top:12px;">
+        <a href="{% url 'listar_inmuebles' %}" class="btn-primary">Volver a la lista</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const tipoSelect = document.querySelector('select[name="tipo"]');
+    const labelTipoOtro = document.getElementById('label-tipo-otro');
+    function toggleTipoOtro(){
+        if(!tipoSelect) return;
+        if(tipoSelect.value === 'OTRA'){
+            labelTipoOtro.style.display = 'block';
+        } else {
+            labelTipoOtro.style.display = 'none';
+            const input = labelTipoOtro.querySelector('input');
+            if(input) input.value = '';
+        }
+    }
+    if(tipoSelect){
+        tipoSelect.addEventListener('change', toggleTipoOtro);
+        toggleTipoOtro();
+    }
+});
+</script>
+{% endblock %}  
+   
